@@ -1698,9 +1698,9 @@
             "CCC SaaS Maintenance Info"
         ];
 
-        // 2. Find all card headers (class 'css-x0ppza' seems to be the most accurate way currently, April '26)
+        // 2. Find all card headers (by data-testid, Jira's generated CSS classes change on every deploy)
         // and all Object Cards on the page
-        const allCardHeaders = Array.from(document.querySelectorAll('.css-x0ppza'));
+        const allCardHeaders = Array.from(document.querySelectorAll('[data-testid="field-cmdb-object-lazy.ui.paginated-objects-view.field-label"]'));
         const allCards = document.querySelectorAll('[data-testid="issue-field-cmdb-object-lazy.ui.card.cmdb-object-card"]');
 
         // 3. Iterate through every card found
@@ -1749,49 +1749,52 @@
     // Converts plain text URLs into clickable hyperlinks.
     // For Liferay Jira links, shows the Issue ID.
     function transformLinks() {
-        const divSelector = 'div[data-testid="insight-attribute-list-text-attribute-text"]';
-        const targetDiv = document.querySelector(divSelector);
+        // Current Assets textarea attribute, plus the older Insight one as fallback
+        const divSelector = 'div[data-testid="assets-object-fields.ui.textarea-attribute.read-view"], div[data-testid="insight-attribute-list-text-attribute-text"]';
 
-        // Process only once
-        if (!targetDiv || targetDiv.dataset.linksProcessed) return;
+        // Process every text attribute, not only the first one on the page
+        document.querySelectorAll(divSelector).forEach(targetDiv => {
+            // Process only once
+            if (targetDiv.dataset.linksProcessed) return;
 
-        targetDiv.style.whiteSpace = 'pre-wrap';
-        const originalText = targetDiv.textContent;
+            targetDiv.style.whiteSpace = 'pre-wrap';
+            const originalText = targetDiv.textContent;
 
-        const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+)/g;
+            const urlRegex = /(https?:\/\/[^\s]+|www\.[^\s]+)/g;
 
-        const linkedHtml = originalText.replace(urlRegex, (capturedUrl) => {
-            let cleanUrl = capturedUrl;
-            let trailingPunctuation = '';
+            const linkedHtml = originalText.replace(urlRegex, (capturedUrl) => {
+                let cleanUrl = capturedUrl;
+                let trailingPunctuation = '';
 
-            // Clean trailing characters
-            while (cleanUrl.length > 0 && /[).,;:?!]$/.test(cleanUrl)) {
-                const lastChar = cleanUrl.slice(-1);
-                cleanUrl = cleanUrl.slice(0, -1);
-                trailingPunctuation = lastChar + trailingPunctuation;
-            }
-
-            if (cleanUrl.length < 4) return capturedUrl;
-
-            let href = cleanUrl;
-            if (!cleanUrl.match(/^https?:\/\//i)) {
-                href = 'http://' + cleanUrl;
-            }
-
-            let linkText = cleanUrl;
-            // if it is a link to a Jira issue, use its ID instead
-            if (cleanUrl.startsWith('https://liferay.atlassian.net')) {
-                const jiraIdMatch = cleanUrl.match(/\/([A-Z]+-\d+)$/);
-                if (jiraIdMatch) {
-                    linkText = jiraIdMatch[1]; // Ej: "LPP-1234"
+                // Clean trailing characters
+                while (cleanUrl.length > 0 && /[).,;:?!]$/.test(cleanUrl)) {
+                    const lastChar = cleanUrl.slice(-1);
+                    cleanUrl = cleanUrl.slice(0, -1);
+                    trailingPunctuation = lastChar + trailingPunctuation;
                 }
-            }
 
-            return `<a href="${href}" target="_blank">${linkText}</a>${trailingPunctuation}`;
+                if (cleanUrl.length < 4) return capturedUrl;
+
+                let href = cleanUrl;
+                if (!cleanUrl.match(/^https?:\/\//i)) {
+                    href = 'http://' + cleanUrl;
+                }
+
+                let linkText = cleanUrl;
+                // if it is a link to a Jira issue, use its ID instead
+                if (cleanUrl.startsWith('https://liferay.atlassian.net')) {
+                    const jiraIdMatch = cleanUrl.match(/\/([A-Z]+-\d+)$/);
+                    if (jiraIdMatch) {
+                        linkText = jiraIdMatch[1]; // Ej: "LPP-1234"
+                    }
+                }
+
+                return `<a href="${href}" target="_blank">${linkText}</a>${trailingPunctuation}`;
+            });
+
+            targetDiv.innerHTML = linkedHtml;
+            targetDiv.dataset.linksProcessed = "true";
         });
-
-        targetDiv.innerHTML = linkedHtml;
-        targetDiv.dataset.linksProcessed = "true";
     }
 
     /*
