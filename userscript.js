@@ -1735,10 +1735,22 @@
                         }
                     });
 
-                    // 6. Click logic with Mutation Guard
+                    // 6. Click logic with Mutation Guard.
+                    // A click made before Jira has wired the button is lost, so check that the card
+                    // actually grew and, if not, clear the guard to retry (max 3 attempts).
                     if (expandBtn && !expandBtn.hasAttribute('data-userscript-auto-expanded')) {
+                        const attempts = Number(card.dataset.userscriptExpandAttempts || 0);
+                        if (attempts >= 3) return;
+                        card.dataset.userscriptExpandAttempts = attempts + 1;
+                        const lengthBefore = card.textContent.length;
                         expandBtn.click();
                         expandBtn.setAttribute('data-userscript-auto-expanded', 'true');
+                        setTimeout(() => {
+                            if (card.isConnected && card.textContent.length <= lengthBefore) {
+                                expandBtn.removeAttribute('data-userscript-auto-expanded');
+                                expandCCCInfo();
+                            }
+                        }, 1500);
                     }
                 }
             }
