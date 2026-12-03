@@ -3,7 +3,7 @@
 // @author       Ally, Rita, Dmcisneros
 // @icon         https://www.liferay.com/o/classic-theme/images/favicon.ico
 // @namespace    https://liferay.atlassian.net/
-// @version      3.34
+// @version      3.35
 // @description  Jira statuses + Patcher, Account tickets and One Liferay link field + Internal Note highlight + Auto Expand CCC Info + colorize solution proposed + Internal Request Warning + Large File Attachment section + Entitlement markers
 // @match        https://liferay.atlassian.net/*
 // @match        https://liferay-sandbox-424.atlassian.net/*
@@ -939,9 +939,11 @@
       than a misleading one. Add new offerings here as they appear.
     */
     const OFFERING_BADGES = {
-        'liferay saas':        { label: '☁ SaaS',      bg: '#00A3BF', fg: '#FFFFFF', info: 'This ticket is for Liferay SaaS - a Liferay-hosted cloud offering.' },
-        'liferay paas':        { label: '☁ PaaS',      bg: '#00758F', fg: '#FFFFFF', info: 'This ticket is for Liferay PaaS - a Liferay-hosted cloud offering.' },
-        'liferay self-hosted': { label: 'SELF-HOSTED', bg: '#7A869A', fg: '#FFFFFF', info: 'This ticket is for a customer-hosted environment. Not a cloud ticket.' }
+        'liferay saas':        { label: '☁ SaaS',         bg: '#00A3BF', fg: '#FFFFFF', info: 'This ticket is for Liferay SaaS - a Liferay-hosted cloud offering.' },
+        'liferay paas':        { label: '☁ PaaS',         bg: '#00758F', fg: '#FFFFFF', info: 'This ticket is for Liferay PaaS - a Liferay-hosted cloud offering.' },
+        // Offering value seen on LRHC-155666.
+        'cloud native':        { label: '☸ CLOUD NATIVE', bg: '#0B6E99', fg: '#FFFFFF', info: 'This ticket is for Liferay Cloud Native (CNE) - Liferay running on the customer\'s own Kubernetes, not a Liferay-hosted environment.' },
+        'liferay self-hosted': { label: 'SELF-HOSTED',    bg: '#7A869A', fg: '#FFFFFF', info: 'This ticket is for a customer-hosted environment. Not a cloud ticket.' }
     };
 
     /*
