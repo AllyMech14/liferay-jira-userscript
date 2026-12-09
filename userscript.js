@@ -305,8 +305,12 @@
         return res.json();
     }
 
-    // Get the Salesforce account id: "Entity Id" of the "account" External Link with Domain "salesforce"
+    // Get the Salesforce account id. Organization Assets are not consistent: some have the
+    // "Salesforce Account ID" attribute, others only the "account" External Link with Domain "salesforce"
     async function fetchSalesforceAccountId(workspaceId, organizationAsset) {
+        const salesforceAccountId = getAssetAttributeValue(organizationAsset, 'Salesforce Account ID');
+        if (salesforceAccountId) return salesforceAccountId;
+
         const accountLinks = organizationAsset.attributes
             .filter(attr => attr.objectTypeAttribute.name === 'External Links')
             .flatMap(attr => attr.objectAttributeValues || [])
@@ -320,7 +324,7 @@
             }
         }
 
-        console.warn('Salesforce account External Link not found in asset attributes, One Liferay link will not be available.');
+        console.warn('Neither "Salesforce Account ID" nor a Salesforce account External Link found in asset attributes, One Liferay link will not be available.');
         return null;
     }
 
